@@ -1,22 +1,27 @@
+// Step 4: Update your SideMenu Component (components/sideMenu.tsx)
 "use client";
 
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@heroui/button";
 import { Link } from "@heroui/link";
+import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter } from "@heroui/modal";
+import { useAuth } from "@/contexts/AuthContext"; // Import useAuth
 import clsx from "clsx";
 import {
   ChevronLeft,
   ChevronRight,
   Menu,
   X,
-  Home,
+  Warehouse,
   Package,
-  Users,
-  Settings,
-  BarChart3,
-  FileText,
+  TrendingDown,
+  TrendingUp,
+  Shield,
+  Truck,
+  User,
   LogOut,
+  Home,
 } from "lucide-react";
 
 interface SideMenuProps {
@@ -26,7 +31,11 @@ interface SideMenuProps {
 export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  
   const pathname = usePathname();
+  const router = useRouter();
+  const { logout, user } = useAuth(); // Use the auth context
 
   // Check if mobile view
   useEffect(() => {
@@ -69,13 +78,34 @@ export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, isMobile]);
 
+  const handleLogoutClick = () => {
+    setShowLogoutModal(true);
+  };
+
+  const handleConfirmLogout = () => {
+    // Use the context logout method - this will immediately update the UI
+    logout();
+    
+    // Close modal
+    setShowLogoutModal(false);
+    
+    // Navigate to home page
+    router.push('/');
+  };
+
+  const handleCancelLogout = () => {
+    setShowLogoutModal(false);
+  };
+
   const menuItems = [
     { icon: Home, label: "Dashboard", href: "/dashboard" },
-    { icon: Package, label: "Inventory", href: "/inventory" },
-    { icon: Users, label: "Suppliers", href: "/suppliers" },
-    { icon: BarChart3, label: "Reports", href: "/reports" },
-    { icon: FileText, label: "Orders", href: "/orders" },
-    { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: Warehouse, label: "Warehouse", href: "/warehouse" },
+    { icon: Package, label: "Products", href: "/products" },
+    { icon: TrendingDown, label: "Inward", href: "/inward" },
+    { icon: TrendingUp, label: "Outward", href: "/outward" },
+    { icon: Shield, label: "Role Permission", href: "/role-permission" },
+    { icon: Truck, label: "Vehicle", href: "/vehicle" },
+    { icon: User, label: "Driver", href: "/driver" },
   ];
 
   return (
@@ -141,7 +171,7 @@ export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
             {menuItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href || 
-                              (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                              (item.href !== "/warehouse" && pathname.startsWith(item.href));
               
               return (
                 <li key={item.href}>
@@ -179,16 +209,22 @@ export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
             )}
           >
             {isOpen && (
-              <div className="flex items-center justify-between w-100">
+              <div className="flex items-center justify-between w-full">
                 <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">Logout</p>
-                <p className="text-xs text-default-500 truncate">user@email.com</p>
-              </div>
+                  <p className="text-sm font-medium truncate">Logout</p>
+                  {/* Display user email from context */}
+                  <p className="text-xs text-default-500 truncate">
+                    {user?.email || 'user@email.com'}
+                  </p>
+                </div>
               </div>
             )}
             <div className="w-8 h-8 rounded-full flex items-center justify-center text-primary text-sm font-medium">
-              
-            <LogOut  className="cursor-pointer"/>
+              <LogOut 
+                className="cursor-pointer hover:text-danger transition-colors" 
+                onClick={handleLogoutClick}
+                size={20}
+              />
             </div>
           </div>
         </div>
@@ -203,6 +239,39 @@ export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
           )}
         />
       )}
+
+      {/* Logout Confirmation Modal */}
+      <Modal 
+        isOpen={showLogoutModal} 
+        onClose={handleCancelLogout}
+        placement="center"
+      >
+        <ModalContent>
+          <ModalHeader className="flex flex-col gap-1">
+            Confirm Logout
+          </ModalHeader>
+          <ModalBody>
+            <p>
+              Are you sure you want to logout? This will clear all your session data and you will need to login again.
+            </p>
+          </ModalBody>
+          <ModalFooter>
+            <Button 
+              color="default" 
+              variant="light" 
+              onPress={handleCancelLogout}
+            >
+              Cancel
+            </Button>
+            <Button 
+              color="danger" 
+              onPress={handleConfirmLogout}
+            >
+              Logout
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </>
   );
 };

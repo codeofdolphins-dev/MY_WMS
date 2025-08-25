@@ -1,14 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Login from "@/components/login";
 import Registration from "@/components/registration";
 import { Card, CardBody } from "@heroui/card";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function AuthPage() {
   const [isLoginView, setIsLoginView] = useState(true);
+  const router = useRouter();
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const user = localStorage.getItem('wms_user');
+    if (user) {
+      router.push('/dashboard')
+    }
+    setLoaded(true);
+  }, [])
 
   return (
     <div className="min-h-screen flex">
@@ -60,17 +71,17 @@ export default function AuthPage() {
                 />
               </div>
             </div>
-            
+
             {/* Conditional rendering of Login or Registration component */}
             {isLoginView ? <Login /> : <Registration />}
-            
+
             {/* Conditional links for switching between views */}
             {isLoginView ? (
               <div className="text-center mt-4">
                 <span className="text-sm text-gray-600">
                   Don't have an account?{" "}
-                  <Link 
-                    href="#" 
+                  <Link
+                    href="#"
                     className="text-red-500 font-medium hover:text-red-600 cursor-pointer"
                     onClick={(e) => {
                       e.preventDefault();
@@ -85,8 +96,8 @@ export default function AuthPage() {
               <div className="text-center mt-4">
                 <span className="text-sm text-gray-600">
                   Already have an account?{" "}
-                  <Link 
-                    href="#" 
+                  <Link
+                    href="#"
                     className="text-blue-500 font-medium hover:text-blue-600 cursor-pointer"
                     onClick={(e) => {
                       e.preventDefault();

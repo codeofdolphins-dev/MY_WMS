@@ -1,4 +1,3 @@
-// components/Login.tsx
 "use client";
 
 import { Input } from "@heroui/input";
@@ -8,9 +7,10 @@ import { Checkbox } from "@heroui/checkbox";
 import { Link } from "@heroui/link";
 import { Card, CardBody } from "@heroui/card";
 import { EyeFilledIcon, EyeSlashFilledIcon } from "@heroui/shared-icons";
-import { useState } from "react";
+import { useState, useEffect } from "react"; // Added useEffect
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function Login() {
     const [isVisible, setIsVisible] = useState(false);
@@ -18,7 +18,11 @@ export default function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [acceptTerms, setAcceptTerms] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    
     const router = useRouter();
+    const { login, isLoggedIn } = useAuth();
+    
     const toggleVisibility = () => setIsVisible(!isVisible);
 
     const roles = [
@@ -28,22 +32,55 @@ export default function Login() {
         { key: "viewer", label: "Viewer" },
     ];
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    // Handle redirect in useEffect instead of during render
+    useEffect(() => {
+        if (isLoggedIn) {
+            router.push('/dashboard');
+        }
+    }, [isLoggedIn, router]);
 
-        // Simple login logic - you can replace this with your actual authentication
-        if (email && password && selectedRole && acceptTerms) {
-            // Store user data in localStorage
+    // Show loading or nothing while redirecting
+    if (isLoggedIn) {
+        return (
+            <div className="flex items-center justify-center min-h-[400px]">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                    <p className="mt-2 text-gray-600">Redirecting...</p>
+                </div>
+            </div>
+        );
+    }
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsLoading(true);
+
+        // Simple validation
+        if (!email || !password || !selectedRole || !acceptTerms) {
+            alert('Please fill in all fields and accept the terms');
+            setIsLoading(false);
+            return;
+        }
+
+        try {
+            // Your actual login logic here (API call, etc.)
             const userData = {
                 email,
                 role: selectedRole,
                 timestamp: new Date().toISOString()
             };
 
-            localStorage.setItem('wms_user', JSON.stringify(userData));
+            // Use the context login method
+            login(userData);
 
-            // Redirect or refresh to show the navbar
-            router.push('/dashboard')
+            // Small delay to show loading state
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            // The useEffect will handle navigation when isLoggedIn becomes true
+        } catch (error) {
+            console.error('Login error:', error);
+            alert('Login failed. Please try again.');
+            setIsLoading(false);
         }
     };
 
@@ -155,9 +192,10 @@ export default function Login() {
                     color="primary"
                     className="w-full bg-blue-600 hover:bg-blue-700"
                     size="lg"
-                    isDisabled={!acceptTerms || !email || !password || !selectedRole}
+                    isLoading={isLoading}
+                    isDisabled={!acceptTerms || !email || !password || !selectedRole || isLoading}
                 >
-                    Log in
+                    {isLoading ? 'Logging in...' : 'Log in'}
                 </Button>
             </form>
         </div>
