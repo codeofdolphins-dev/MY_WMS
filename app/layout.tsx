@@ -56,12 +56,12 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
 
         <main
           className={clsx(
-            "flex-grow overflow-auto",
+            "flex-grow overflow-auto bg-gray-100",
             // Adjust padding based on login status and screen size
             isLoggedIn
               ? isMobile
                 ? "p-4 pt-20" // More top padding on mobile due to menu toggle button
-                : "p-6 pt-20" // Normal padding on desktop
+                : "p-6 pt-0" // Normal padding on desktop
               : "container mx-auto max-w-7xl px-6 pt-8" // Centered container when not logged in
           )}
         >
