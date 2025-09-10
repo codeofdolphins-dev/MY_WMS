@@ -1,7 +1,6 @@
 "use client";
 
 import "@/styles/globals.css";
-import { Link } from "@heroui/link";
 import clsx from "clsx";
 import { useState, useEffect } from "react";
 
@@ -9,7 +8,6 @@ import { Providers } from "./providers";
 import { SideMenu } from "@/components/sideMenu";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 
-import { siteConfig } from "@/config/site";
 import { fontSans } from "@/config/fonts";
 import { Navbar } from "@/components/navbar";
 
