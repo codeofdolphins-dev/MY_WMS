@@ -2,35 +2,30 @@
 
 import { Input } from "@heroui/input";
 import { Button } from "@heroui/button";
-import { Select, SelectItem } from "@heroui/select";
 import { Checkbox } from "@heroui/checkbox";
 import { Link } from "@heroui/link";
-import { Card, CardBody } from "@heroui/card";
 import { EyeFilledIcon, EyeSlashFilledIcon } from "@heroui/shared-icons";
-import { useState, useEffect } from "react"; // Added useEffect
-import Image from "next/image";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { apiPost } from '@/lib/api';
+import { toast } from "@/utils/toast";
 
-export default function Login() {
+interface LoginProps {
+    onForgotPassword?: () => void;
+}
+
+export default function Login({ onForgotPassword }: LoginProps) {
     const [isVisible, setIsVisible] = useState(false);
-    const [selectedRole, setSelectedRole] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    
+
     const router = useRouter();
     const { login, isLoggedIn } = useAuth();
-    
-    const toggleVisibility = () => setIsVisible(!isVisible);
 
-    const roles = [
-        { key: "admin", label: "Admin" },
-        { key: "manager", label: "Manager" },
-        { key: "employee", label: "Employee" },
-        { key: "viewer", label: "Viewer" },
-    ];
+    const toggleVisibility = () => setIsVisible(!isVisible);
 
     // Handle redirect in useEffect instead of during render
     useEffect(() => {
@@ -55,31 +50,30 @@ export default function Login() {
         e.preventDefault();
         setIsLoading(true);
 
-        // Simple validation
-        if (!email || !password || !selectedRole || !acceptTerms) {
-            alert('Please fill in all fields and accept the terms');
+        if (!email || !password || !acceptTerms) {
+            alert("Please fill in all fields and accept the terms");
             setIsLoading(false);
             return;
         }
 
         try {
-            // Your actual login logic here (API call, etc.)
-            const userData = {
-                email,
-                role: selectedRole,
-                timestamp: new Date().toISOString()
-            };
+            // 🔹 API call to backend
+            const res = await apiPost<any>(
+                "/auth/login",
+                {
+                    email,
+                    password,
+                }
+            );
 
-            // Use the context login method
-            login(userData);
+            if (res.success) {
+                login(res);
+            }
 
-            // Small delay to show loading state
-            await new Promise(resolve => setTimeout(resolve, 500));
-
-            // The useEffect will handle navigation when isLoggedIn becomes true
-        } catch (error) {
-            console.error('Login error:', error);
-            alert('Login failed. Please try again.');
+        } catch (error: any) {
+            console.log(error?.response?.data?.message)
+            toast.error(error?.response?.data?.message || "Login failed. Please try again.");
+        } finally {
             setIsLoading(false);
         }
     };
@@ -87,29 +81,6 @@ export default function Login() {
     return (
         <div>
             <form className="space-y-6" onSubmit={handleSubmit}>
-                {/* Role Selection */}
-                <div>
-                    <Select
-                        label="Select your role"
-                        aria-label="Select your role"
-                        variant="bordered"
-                        selectedKeys={selectedRole ? [selectedRole] : []}
-                        onSelectionChange={(keys) => {
-                            const key = Array.from(keys)[0] as string;
-                            setSelectedRole(key);
-                        }}
-                        classNames={{
-                            trigger: "bg-white border-gray-300",
-                        }}
-                    >
-                        {roles.map((role) => (
-                            <SelectItem key={role.key}>
-                                {role.label}
-                            </SelectItem>
-                        ))}
-                    </Select>
-                </div>
-
                 {/* Email Address */}
                 <div>
                     <Input
@@ -156,7 +127,17 @@ export default function Login() {
                         }}
                     />
                     <div className="text-right mt-2">
-                        <Link href="#" size="sm" className="text-blue-600">
+                        <Link
+                            href="#"
+                            size="sm"
+                            className="text-blue-600"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                if (onForgotPassword) {
+                                    onForgotPassword();
+                                }
+                            }}
+                        >
                             Forgot Password?
                         </Link>
                     </div>
@@ -193,7 +174,7 @@ export default function Login() {
                     className="w-full bg-blue-600 hover:bg-blue-700"
                     size="lg"
                     isLoading={isLoading}
-                    isDisabled={!acceptTerms || !email || !password || !selectedRole || isLoading}
+                    isDisabled={!acceptTerms || !email || !password || isLoading}
                 >
                     {isLoading ? 'Logging in...' : 'Log in'}
                 </Button>

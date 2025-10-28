@@ -7,9 +7,12 @@ import { Card, CardBody } from "@heroui/card";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ForgotPassword from "@/components/forgot-password";
+
+type ViewType = 'login' | 'register' | 'forgot-password';
 
 export default function AuthPage() {
-  const [isLoginView, setIsLoginView] = useState(true);
+  const [currentView, setCurrentView] = useState<ViewType>('login');
   const router = useRouter();
   const [loaded, setLoaded] = useState(false);
 
@@ -51,7 +54,7 @@ export default function AuthPage() {
         </div>
       </div>
 
-      {/* Right Section - Login Form / Registration Form */}
+      {/* Right Section - Login/Registration/Forgot Password Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-gray-50">
         <Card className="w-full max-w-md">
           <CardBody className="p-8">
@@ -72,11 +75,17 @@ export default function AuthPage() {
               </div>
             </div>
 
-            {/* Conditional rendering of Login or Registration component */}
-            {isLoginView ? <Login /> : <Registration />}
+            {/* Conditional rendering of components */}
+            {currentView === 'login' && 
+              <Login onForgotPassword={() => setCurrentView('forgot-password')} />
+            }
+            {currentView === 'register' && <Registration />}
+            {currentView === 'forgot-password' && (
+              <ForgotPassword onBackToLogin={() => setCurrentView('login')} />
+            )}
 
             {/* Conditional links for switching between views */}
-            {isLoginView ? (
+            {currentView === 'login' && (
               <div className="text-center mt-4">
                 <span className="text-sm text-gray-600">
                   Don't have an account?{" "}
@@ -85,14 +94,16 @@ export default function AuthPage() {
                     className="text-red-500 font-medium hover:text-red-600 cursor-pointer"
                     onClick={(e) => {
                       e.preventDefault();
-                      setIsLoginView(false);
+                      setCurrentView('register');
                     }}
                   >
                     Register
                   </Link>
                 </span>
               </div>
-            ) : (
+            )}
+            
+            {currentView === 'register' && (
               <div className="text-center mt-4">
                 <span className="text-sm text-gray-600">
                   Already have an account?{" "}
@@ -101,7 +112,7 @@ export default function AuthPage() {
                     className="text-blue-500 font-medium hover:text-blue-600 cursor-pointer"
                     onClick={(e) => {
                       e.preventDefault();
-                      setIsLoginView(true);
+                      setCurrentView('login');
                     }}
                   >
                     Sign in

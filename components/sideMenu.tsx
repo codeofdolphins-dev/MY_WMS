@@ -14,18 +14,9 @@ import {
   ChevronUp,
   Menu,
   X,
-  Warehouse,
-  Package,
-  Shield,
-  Truck,
-  User,
   LogOut,
   Home,
-  FileText,
-  List as ListIcon,
-  Wallet,
-  Bus,
-  Users,
+  ClipboardList, ShoppingCart, Truck, Factory, Warehouse, Users
 } from "lucide-react";
 
 interface MenuItem {
@@ -147,121 +138,48 @@ export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
 
   const menuItems: MenuItem[] = [
     { icon: Home, label: "Dashboard", href: "/dashboard", child: [] },
-    // 📝 Entry (combines Warehouse operations)
-    {
-      icon: Package, // Using Package icon for Entry
-      label: "Entry",
-      href: "/entry",
-      child: [
-        { label: "Inward", href: "/warehouse/inward" },
-        { label: "Outward", href: "/warehouse/outward" },
-        { label: "Stock Transfer", href: "/warehouse/stock-transfer" },
-        { label: "Warehouse Damage", href: "/warehouse/damage" },
-      ]
-    },
-    // 📊 Report
-    {
-      icon: FileText,
-      label: "Report",
-      href: "/report",
-      child: [
-        {
-          label: "Inward",
-          href: "#",
-          child: [
-            { label: "Inward Report", href: "/report/inward-report" },
-            { label: "Inward Return", href: "/report/inward-return" }
-          ]
-        },
-        {
-          label: "Outward",
-          href: "#",
-          child: [
-            { label: "Outward Report", href: "/report/outward-report" },
-            { label: "Outward Return Report", href: "/report/outward-return-report" }
-          ]
-        },
-        {
-          label: "Transactional",
-          href: "#",
-          child: [
-            { label: "Console Report", href: "/report/console-report" },
-            { label: "Unit Report", href: "/report/unit-report" }
-          ]
-        },
-        { label: "Transit Shortage", href: "/report/transit-shortage" },
-        {
-          label: "Damage Report",
-          href: "#",
-          child: [
-            { label: "Transit Damage", href: "/report/transit-damage" },
-            { label: "Warehouse Damage", href: "/report/warehouse-damage" }
-          ]
-        },
-        { label: "Expiry Report", href: "/report/expiry-report" },
-        { label: "Transfer Report", href: "/report/transfer-report" }
-      ]
-    },
-    // 📋 List
-    {
-      icon: ListIcon,
-      label: "List",
-      href: "/list",
-      child: [
-        { label: "Inward Invoice", href: "/list/inward-invoice" },
-        { label: "Outward Invoice", href: "/list/outward-invoice" },
-        { label: "Stock List", href: "/list/stock-list" },
-        { label: "Inward Damage List", href: "/list/inward-damage-list" },
-        { label: "Transit Storage", href: "/list/transit-storage" },
-        { label: "Transit Damage", href: "/list/transit-damage" },
-        { label: "Stock Damage", href: "/list/stock-damage" }
-      ]
-    },
-    // 💰 Expense
-    {
-      icon: Wallet,
-      label: "Expense",
-      href: "/expense",
-      child: [
-        { label: "Add Expense", href: "/expense/add" },
-        { label: "Expense List", href: "/expense/list" }
-      ]
-    },
-    // 🚚 Transport
-    {
-      icon: Bus,
-      label: "Transport",
-      href: "/transport",
-      child: [
-        {
-          label: "Add",
-          href: "#",
-          child: [
-            { label: "Add Vehicle", href: "/transport/add-vehicle" },
-            { label: "Add Driver", href: "/transport/add-driver" }
-          ]
-        },
-        {
-          label: "List",
-          href: "#",
-          child: [
-            { label: "Vehicle List", href: "/transport/vehicle-list" },
-            { label: "Driver List", href: "/transport/driver-list" }
-          ]
-        }
-      ]
-    },
-    // 🛍 Retailer
-    {
-      icon: Users,
-      label: "Retailer",
-      href: "/retailer",
-      child: [
-        { label: "Add Retailer", href: "/retailer/add" },
-        { label: "Upload Retailer", href: "/retailer/upload" },
-        { label: "Retailer List", href: "/retailer/list" }
-      ]
-    }
+    { icon: ClipboardList, label: "Requisition", href: "/requisition", child: [
+      { label: "Browse", href: "/requisition/browse" },
+      { label: "Add", href: "/requisition/add" },
+  ]},
+  { icon: ShoppingCart, label: "Purchase", href: "/purchase", child: [
+      { label: "Based on Availability", href: "/purchase/availability", child: [
+          { label: "Requisition", href: "/purchase/availability/requisition" },
+          { label: "P.O Release Against Quotation", href: "/purchase/availability/po-release" }
+      ]}
+  ]},
+  { icon: Truck, label: "Supplier", href: "/supplier", child: [
+      { label: "Based on Requisition", href: "/supplier/requisition" },
+      { label: "Received P.O", href: "/supplier/received-po" },
+      { label: "Outward Raw Material", href: "/supplier/outward-raw-material" }
+  ]},
+  { icon: Factory, label: "Production", href: "/production", child: [
+      { label: "Inward – Raw Material", href: "/production/inward-raw-material" },
+      { label: "Outward FG Material to Bond", href: "/production/outward-fg-to-bond" }
+  ]},
+  { icon: Warehouse, label: "Store", href: "/store", child: [
+      { label: "Inward – FG Material", href: "/store/inward-fg-material" },
+      { label: "Outward FG Material", href: "/store/outward-fg", child: [
+          { label: "To Authorised Dealer", href: "/store/outward-fg/authorised-dealer" },
+          { label: "To Distributor", href: "/store/outward-fg/distributor" },
+          { label: "To Retailer", href: "/store/outward-fg/retailer" }
+      ]}
+  ]},
+  { icon: Users, label: "Authorised Dealer", href: "/authorised-dealer", child: [
+      { label: "Inward FG Material", href: "/authorised-dealer/inward" },
+      { label: "Stock", href: "/authorised-dealer/stock" },
+      { label: "Outward FG Material", href: "/authorised-dealer/outward" }
+  ]},
+  { icon: Users, label: "Distributor", href: "/distributor", child: [
+      { label: "Inward FG Material", href: "/distributor/inward" },
+      { label: "Stock", href: "/distributor/stock" },
+      { label: "Outward FG Material", href: "/distributor/outward" }
+  ]},
+  { icon: Users, label: "Retailer", href: "/retailer", child: [
+      { label: "Inward FG Material", href: "/retailer/inward" },
+      { label: "Stock", href: "/retailer/stock" },
+      { label: "Sale FG Material", href: "/retailer/sale" }
+  ]}
   ];
 
   const isItemActive = (item: MenuItem): boolean => {

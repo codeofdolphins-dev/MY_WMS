@@ -7,8 +7,8 @@ import {
   ModalFooter,
   Button,
   Input,
-  Select,
-  SelectItem
+  Autocomplete,
+  AutocompleteItem
 } from "@heroui/react";
 
 // Vehicle type options for dropdown
@@ -123,24 +123,23 @@ export default function VehicleForm({ isOpen, onOpenChange }: VehicleFormProps) 
                   />
                 </div>
 
-                {/* Vehicle Type */}
+                {/* Vehicle Type - Now Searchable */}
                 <div className="col-span-2">
-                  <Select
+                  <Autocomplete
                     label="Vehicle Type"
-                    placeholder="Select Vehicle Type"
+                    placeholder="Search or select vehicle type"
                     variant="underlined"
-                    selectedKeys={formData.vehicleType ? [formData.vehicleType] : []}
-                    onSelectionChange={(keys) => {
-                      const selected = Array.from(keys)[0] as string;
-                      handleInputChange("vehicleType", selected || "");
+                    selectedKey={formData.vehicleType}
+                    onSelectionChange={(key) => {
+                      handleInputChange("vehicleType", key as string || "");
                     }}
                   >
                     {vehicleTypes.map((type) => (
-                      <SelectItem key={type.key}>
+                      <AutocompleteItem key={type.key}>
                         {type.label}
-                      </SelectItem>
+                      </AutocompleteItem>
                     ))}
-                  </Select>
+                  </Autocomplete>
                 </div>
               </div>
             </ModalBody>

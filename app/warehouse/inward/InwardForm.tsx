@@ -7,10 +7,10 @@ import {
   ModalFooter,
   Button,
   Input,
-  Select,
-  SelectItem
+  Autocomplete,
+  AutocompleteItem
 } from "@heroui/react";
-import { XIcon, SearchIcon, CalendarIcon } from "lucide-react";
+import { Search, Calendar } from "lucide-react";
 
 // Brand options for dropdown
 const brandOptions = [
@@ -95,7 +95,7 @@ export default function InwardForm({ isOpen, onOpenChange }: InwardFormProps) {
                       </div>
                     }
                     endContent={
-                      <SearchIcon className="w-4 h-4 text-blue-500 cursor-pointer" />
+                      <Search className="w-4 h-4 text-blue-500 cursor-pointer" />
                     }
                   />
                 </div>
@@ -122,24 +122,23 @@ export default function InwardForm({ isOpen, onOpenChange }: InwardFormProps) {
                   />
                 </div>
 
-                {/* Brand */}
+                {/* Brand - Now Searchable */}
                 <div>
-                  <Select
+                  <Autocomplete
                     label="Brand"
-                    placeholder="Select Brand"
+                    placeholder="Search or select brand"
                     variant="underlined"
-                    selectedKeys={formData.brand ? [formData.brand] : []}
-                    onSelectionChange={(keys) => {
-                      const selected = Array.from(keys)[0] as string;
-                      handleInputChange("brand", selected || "");
+                    selectedKey={formData.brand}
+                    onSelectionChange={(key) => {
+                      handleInputChange("brand", key as string || "");
                     }}
                   >
                     {brandOptions.map((brand) => (
-                      <SelectItem key={brand.key}>
+                      <AutocompleteItem key={brand.key}>
                         {brand.label}
-                      </SelectItem>
+                      </AutocompleteItem>
                     ))}
-                  </Select>
+                  </Autocomplete>
                 </div>
 
                 {/* Enter Damage Quantity */}
@@ -173,7 +172,7 @@ export default function InwardForm({ isOpen, onOpenChange }: InwardFormProps) {
                     value={formData.expiryDate}
                     onValueChange={(value) => handleInputChange("expiryDate", value)}
                     endContent={
-                      <CalendarIcon className="w-4 h-4 text-gray-400 cursor-pointer" />
+                      <Calendar className="w-4 h-4 text-gray-400 cursor-pointer" />
                     }
                   />
                 </div>

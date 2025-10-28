@@ -1,5 +1,7 @@
 "use client";
 
+import { apiGet, apiPost } from '@/lib/api';
+import { toast } from '@/utils/toast';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 interface User {
@@ -34,14 +36,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     try {
-      localStorage.removeItem('wms_user');
-      // Clear all localStorage if needed
-      // localStorage.clear();
-      setUser(null);
-      setIsLoggedIn(false);
-      console.log('User logged out');
+      const res = await apiGet<any>(
+        "auth/logout",
+      );
+      if (res.success) {
+        localStorage.clear();
+        setUser(null);
+        setIsLoggedIn(false);
+        toast.success(res.message)
+      }
     } catch (error) {
       console.error('Error removing user data:', error);
     }
