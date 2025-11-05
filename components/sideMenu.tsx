@@ -85,16 +85,24 @@ export const SideMenu: React.FC<SideMenuProps> = ({ className }) => {
     setShowLogoutModal(true);
   };
 
-  const handleConfirmLogout = () => {
-    // Use the context logout method - this will immediately update the UI
-    logout();
+  // Replace your handleConfirmLogout function with this:
+
+const handleConfirmLogout = async () => {
+  try {
+    // Use the context logout method and wait for it to complete
+    await logout();
 
     // Close modal
     setShowLogoutModal(false);
 
     // Navigate to home page
     router.push('/');
-  };
+  } catch (error) {
+    console.error('Logout error:', error);
+    // Optionally show an error toast here
+    setShowLogoutModal(false);
+  }
+};
 
   const handleCancelLogout = () => {
     setShowLogoutModal(false);

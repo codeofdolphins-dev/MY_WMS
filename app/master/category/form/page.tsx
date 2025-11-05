@@ -27,7 +27,7 @@ export default function CategoryForm({
         name: initialData?.name || "",
         description: initialData?.description || "",
         status: initialData?.status ?? true,
-        parent_id: parent.id,
+        parent_id: parent?.id || null,
     });
     const [isLoading, setIsLoading] = useState(false);
 

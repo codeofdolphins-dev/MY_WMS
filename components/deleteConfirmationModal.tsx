@@ -30,14 +30,15 @@ export default function DeleteConfirmationModal({
     type
 }: DeleteConfirmationModalProps) {
     const [isLoading, setIsLoading] = useState(false);
-    
+
     const getEndpoint = () => {
         switch (type) {
             case 'requisition':
                 return `/requisition/delete/${item.id}`;
-            // Add more cases as needed
-            // case 'invoice':
-            //     return `/invoice/delete/${item.id}`;
+            case 'category':
+                return `/category/delete/${item.id}`;
+            case 'hsn':
+                return `/hsn/delete/${item.id}`
             default:
                 throw new Error(`Unknown delete type: ${type}`);
         }
@@ -48,7 +49,7 @@ export default function DeleteConfirmationModal({
         try {
             const endpoint = getEndpoint();
             const res = await apiDelete<any>(endpoint);
-            
+
             if (res.success) {
                 toast.success(`${type.charAt(0).toUpperCase() + type.slice(1)} deleted successfully`);
                 onOpenChange(false);
@@ -80,8 +81,8 @@ export default function DeleteConfirmationModal({
                             <Button variant="light" onPress={onClose} disabled={isLoading}>
                                 {cancelButtonText}
                             </Button>
-                            <Button 
-                                color="danger" 
+                            <Button
+                                color="danger"
                                 onPress={deleteItem}
                                 isLoading={isLoading}
                             >

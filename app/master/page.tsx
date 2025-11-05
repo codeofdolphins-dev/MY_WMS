@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Card, CardBody } from "@heroui/card";
-import { FolderTree, Package } from "lucide-react";
+import { FolderTree, Package, FileText, Tag, Warehouse } from "lucide-react";
 
 export default function MasterPage() {
     const router = useRouter();
@@ -24,6 +24,30 @@ export default function MasterPage() {
             color: "bg-green-500",
             hoverColor: "hover:bg-green-600",
         },
+        {
+            title: "HSN",
+            description: "Manage HSN codes and tax details",
+            icon: FileText,
+            path: "/master/hsn/browse",
+            color: "bg-purple-500",
+            hoverColor: "hover:bg-purple-600",
+        },
+        {
+            title: "Brand",
+            description: "Manage product brands and manufacturers",
+            icon: Tag,
+            path: "/master/brand/browse",
+            color: "bg-orange-500",
+            hoverColor: "hover:bg-orange-600",
+        },
+        {
+            title: "Warehouse",
+            description: "Manage warehouses and storage locations",
+            icon: Warehouse,
+            path: "/master/warehouse/browse",
+            color: "bg-teal-500",
+            hoverColor: "hover:bg-teal-600",
+        },
     ];
 
     const handleCardClick = (path: string) => {
@@ -35,7 +59,7 @@ export default function MasterPage() {
             {/* Header Section */}
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-800 mb-2">Master Data</h1>
-                <p className="text-gray-600">Manage categories and products</p>
+                <p className="text-gray-600">Manage categories, products, HSN codes, brands, and warehouses</p>
             </div>
 
             {/* Cards Grid */}
@@ -51,7 +75,9 @@ export default function MasterPage() {
                         >
                             <CardBody className="p-6">
                                 <div className="flex flex-col items-center text-center space-y-4">
-                                    <div className={`${item.color} ${item.hoverColor} p-4 rounded-full transition-colors duration-200`}>
+                                    <div
+                                        className={`${item.color} ${item.hoverColor} p-4 rounded-full transition-colors duration-200`}
+                                    >
                                         <Icon className="w-8 h-8 text-white" />
                                     </div>
                                     <div>

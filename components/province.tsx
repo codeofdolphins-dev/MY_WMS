@@ -1,13 +1,15 @@
 // components/Province.tsx
-import { useState, useEffect, useMemo } from 'react';
-import { Input } from "@heroui/input";
+import { useState, useEffect } from 'react';
+import {
+  Autocomplete,
+  AutocompleteItem
+} from "@heroui/autocomplete";
 import { apiGet } from '@/lib/api';
 
 interface Province {
   id: string | number;
   name: string;
   code?: string;
-  // Add other fields as per your API response
 }
 
 interface ProvinceProps {
@@ -24,21 +26,40 @@ export default function Province({
   placeholder = "Search provinces..."
 }: ProvinceProps) {
   const [provinces, setProvinces] = useState<Province[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showDropdown, setShowDropdown] = useState(false);
 
   // Load provinces from API
   const loadProvinces = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiGet<Province[]>('/location/state');
-      setProvinces(data);
+      const response = await apiGet('/location/state');
+      
+      // Handle different response structures
+      let provinceData: Province[] = [];
+      
+      if (Array.isArray(response)) {
+        // Direct array response
+        provinceData = response;
+      } else if (response?.data) {
+        // Nested in data property
+        if (Array.isArray(response.data)) {
+          provinceData = response.data;
+        } else if (response.data?.rows && Array.isArray(response.data.rows)) {
+          // Nested in data.rows
+          provinceData = response.data.rows;
+        }
+      } else if (response?.rows && Array.isArray(response.rows)) {
+        // Directly in rows property
+        provinceData = response.rows;
+      }
+      
+      setProvinces(provinceData);
     } catch (err: any) {
       setError(err?.message || 'Failed to load provinces');
       console.error('Error loading provinces:', err);
+      setProvinces([]);
     } finally {
       setLoading(false);
     }
@@ -48,100 +69,56 @@ export default function Province({
     loadProvinces();
   }, []);
 
-  // Filter provinces based on search query
-  const filteredProvinces = useMemo(() => {
-    if (!searchQuery.trim()) return provinces;
-    
-    const query = searchQuery.toLowerCase();
-    return provinces.filter(province => 
-      province.name.toLowerCase().includes(query) ||
-      province.code?.toLowerCase().includes(query)
-    );
-  }, [provinces, searchQuery]);
-
-  // Get selected province name for display
-  const selectedProvince = useMemo(() => {
-    return provinces.find(p => p.id === selectedId);
-  }, [provinces, selectedId]);
-
-  const handleSelect = (province: Province) => {
-    setSearchQuery(province.name);
-    setShowDropdown(false);
-    onSelect?.(province);
-  };
-
-  const handleInputChange = (value: string) => {
-    setSearchQuery(value);
-    setShowDropdown(true);
-    if (!value.trim()) {
+  const handleSelectionChange = (key: React.Key | null) => {
+    if (key === null) {
       onSelect?.(null);
+      return;
     }
+    
+    const selectedProvince = provinces.find(p => String(p.id) === String(key));
+    onSelect?.(selectedProvince || null);
   };
 
   return (
-    <div className="relative w-full">
-      <Input
-        type="text"
+    <div className="w-full">
+      <Autocomplete
         label={label}
-        variant="bordered"
         placeholder={placeholder}
-        value={searchQuery}
-        onChange={(e) => handleInputChange(e.target.value)}
-        onFocus={() => setShowDropdown(true)}
+        variant="bordered"
+        selectedKey={selectedId ? String(selectedId) : null}
+        onSelectionChange={handleSelectionChange}
+        isLoading={loading}
         isDisabled={loading}
-        classNames={{
-          input: "bg-white",
-          inputWrapper: "bg-white border-gray-300",
-        }}
-        aria-label={label}
-        description={error ? error : undefined}
         errorMessage={error}
         isInvalid={!!error}
-      />
-
-      {/* Dropdown List */}
-      {showDropdown && !loading && filteredProvinces.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-          {filteredProvinces.map((province) => (
-            <div
-              key={province.id}
-              onClick={() => handleSelect(province)}
-              className={`px-4 py-2 cursor-pointer hover:bg-gray-100 transition-colors ${
-                selectedId === province.id ? 'bg-blue-50' : ''
-              }`}
-            >
-              <div className="flex justify-between items-center">
-                <span className="font-medium">{province.name}</span>
-                {province.code && (
-                  <span className="text-sm text-gray-500">{province.code}</span>
-                )}
-              </div>
+        classNames={{
+          base: "w-full",
+          listboxWrapper: "max-h-[320px]",
+        }}
+        inputProps={{
+          classNames: {
+            input: "bg-white",
+            inputWrapper: "bg-white border-gray-300",
+          }
+        }}
+        aria-label={label}
+        allowsCustomValue={false}
+        id="province-autocomplete"
+      >
+        {provinces.map((province) => (
+          <AutocompleteItem 
+            key={String(province.id)} 
+            textValue={province.name}
+          >
+            <div className="flex justify-between items-center w-full">
+              <span className="font-medium">{province.name}</span>
+              {province.code && (
+                <span className="text-sm text-gray-500">{province.code}</span>
+              )}
             </div>
-          ))}
-        </div>
-      )}
-
-      {/* No Results */}
-      {showDropdown && !loading && searchQuery && filteredProvinces.length === 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 text-center text-gray-500">
-          No provinces found
-        </div>
-      )}
-
-      {/* Loading State */}
-      {loading && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 text-center text-gray-500">
-          Loading provinces...
-        </div>
-      )}
-
-      {/* Click outside to close */}
-      {showDropdown && (
-        <div
-          className="fixed inset-0 z-40"
-          onClick={() => setShowDropdown(false)}
-        />
-      )}
+          </AutocompleteItem>
+        ))}
+      </Autocomplete>
     </div>
   );
 }

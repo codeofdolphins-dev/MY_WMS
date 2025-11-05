@@ -58,10 +58,7 @@ interface RequisitionResponse {
     success: boolean;
     code: number;
     message: string;
-    data: {
-        count: number;
-        rows: Requisition[];
-    };
+    data: any
     meta: {
         totalItems: number;
         totalPages: number;
@@ -112,8 +109,8 @@ export default function RequisitionBrowse() {
             );
 
             if (res.success) {
-                setRequisitions(res.data.rows);
-                setFilteredRequisitions(res.data.rows);
+                setRequisitions(res.data);
+                setFilteredRequisitions(res.data);
             }
         } catch (error: any) {
             console.error(error);
@@ -232,7 +229,7 @@ export default function RequisitionBrowse() {
                                     </span>
                                 </TableCell>
                                 <TableCell className="text-gray-700">
-                                    {formatDate(requisition.required_by)}
+                                {formatDate(requisition.required_by)}
                                 </TableCell>
                                 <TableCell className="text-gray-600 max-w-xs truncate">
                                     {requisition.notes}

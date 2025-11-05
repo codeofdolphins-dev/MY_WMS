@@ -5,7 +5,6 @@ import clsx from "clsx";
 import { useState, useEffect } from "react";
 
 import { Providers } from "./providers";
-import { SideMenu } from "@/components/sideMenu";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 
 import { fontSans } from "@/config/fonts";
@@ -45,7 +44,6 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative flex h-screen">
       {/* Side Menu - only show if logged in */}
-      {isLoggedIn && <SideMenu />}
 
       {/* Main Content Area */}
       <div className="flex flex-col flex-1 min-w-0">
@@ -93,7 +91,7 @@ export default function RootLayout({
           fontSans.variable,
         )}
       >
-        <Providers themeProps={{ attribute: "class", defaultTheme: "dark" }}>
+        <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
           <AuthProvider>
             <LayoutContent>{children}</LayoutContent>
           </AuthProvider>

@@ -2,6 +2,7 @@
 
 import { apiGet, apiPost } from '@/lib/api';
 import { toast } from '@/utils/toast';
+import { useRouter } from 'next/navigation';
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
 interface User {
@@ -24,6 +25,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
 
   const login = (userData: User) => {
     try {
@@ -38,17 +40,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = async () => {
     try {
-      const res = await apiGet<any>(
-        "auth/logout",
-      );
+      console.log('Logout function called'); // Debug log
+
+      const res = await apiGet<any>("auth/logout");
+
+      console.log('API response:', res); // Debug log
+
       if (res.success) {
         localStorage.clear();
         setUser(null);
         setIsLoggedIn(false);
-        toast.success(res.message)
+        toast.success(res.message);
+
+        router.replace("/");
+      } else {
+        toast.error(res.message || 'Logout failed');
       }
-    } catch (error) {
-      console.error('Error removing user data:', error);
+    } catch (error: any) {
+      console.error('Error during logout:', error);
+      // Even if API fails, clear local auth state
+      localStorage.clear();
+      setUser(null);
+      setIsLoggedIn(false);
+      toast.error(error?.message || 'Logout failed. Please try again.');
     }
   };
 

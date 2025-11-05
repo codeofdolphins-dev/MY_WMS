@@ -83,9 +83,8 @@ api.interceptors.response.use(
         }
         return api(originalRequest);
       } catch (err) {
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("refresh_token");
-        if (typeof window !== "undefined") window.location.href = "/login";
+        localStorage.clear();
+        if (typeof window !== "undefined") window.location.href = "";
         return Promise.reject(err);
       } finally {
         isRefreshing = false;
