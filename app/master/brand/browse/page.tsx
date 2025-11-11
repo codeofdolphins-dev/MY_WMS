@@ -270,7 +270,7 @@ export default function BrandBrowse() {
             <Modal 
                 isOpen={isAddModalOpen} 
                 onOpenChange={setIsAddModalOpen}
-                size="2xl"
+                size="4xl"
                 scrollBehavior="inside"
                 isDismissable={false}
             >

@@ -39,6 +39,8 @@ export default function DeleteConfirmationModal({
                 return `/category/delete/${item.id}`;
             case 'hsn':
                 return `/hsn/delete/${item.id}`
+            case 'brand':
+                return `/brand/delete/${item.id}`
             default:
                 throw new Error(`Unknown delete type: ${type}`);
         }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   Navbar as HeroUINavbar,
   NavbarContent,
@@ -21,10 +22,8 @@ import {
   ModalFooter,
 } from "@heroui/modal";
 import { Button } from "@heroui/button";
-import { Link } from "@heroui/link";
 import NextLink from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Home,
@@ -37,10 +36,12 @@ import {
   ChevronDown,
   UserCircle2,
   LogOut,
+  FolderTree
 } from "lucide-react";
 
 const menuItems = [
   { icon: Home, label: "Dashboard", href: "/dashboard", child: [] },
+  { icon: FolderTree, label: "Master", href: "/master", child: [] },
   {
     icon: ClipboardList,
     label: "Requisition",
@@ -143,10 +144,7 @@ const menuItems = [
 ];
 
 export const Navbar = () => {
-  const router = useRouter();
   const { isLoggedIn, user, logout } = useAuth();
-  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
-  const [hoveredSubMenu, setHoveredSubMenu] = useState<string | null>(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   if (!isLoggedIn) {
@@ -166,58 +164,14 @@ export const Navbar = () => {
     await logout();
   };
 
-  const renderSubMenu = (items: any, level = 1) => {
-    return (
-      <div
-        className={`absolute ${level === 1 ? "top-full left-0" : "left-full top-0"} mt-0 bg-white shadow-lg rounded-md min-w-[200px] py-2 z-50`}
-      >
-        {items.map((item: any, index: number) => (
-          <div
-            key={index}
-            className="relative"
-            onMouseEnter={() => setHoveredSubMenu(`${level}-${index}`)}
-            onMouseLeave={() => setHoveredSubMenu(null)}
-          >
-            {item.href ? (
-              <NextLink
-                href={item.href}
-                className="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <span>{item.label}</span>
-                  {item.child && item.child.length > 0 && (
-                    <ChevronDown className="w-4 h-4 -rotate-90" />
-                  )}
-                </div>
-              </NextLink>
-            ) : (
-              <div className="block px-4 py-2 hover:bg-gray-100 text-sm text-gray-700 cursor-pointer">
-                <div className="flex items-center justify-between">
-                  <span>{item.label}</span>
-                  {item.child && item.child.length > 0 && (
-                    <ChevronDown className="w-4 h-4 -rotate-90" />
-                  )}
-                </div>
-              </div>
-            )}
-            {item.child &&
-              item.child.length > 0 &&
-              hoveredSubMenu === `${level}-${index}` && (
-                <>{renderSubMenu(item.child, level + 1)}</>
-              )}
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   return (
     <>
-      <HeroUINavbar maxWidth="full" position="sticky" className="border-b">
-        <NavbarContent className="gap-8" justify="start">
+      {/* Top Navbar - Logo and User Profile */}
+      <HeroUINavbar maxWidth="full" position="sticky" className="border-b border-gray-200">
+        <NavbarContent justify="start">
           <NavbarBrand className="gap-3 max-w-fit">
             <NextLink href="/dashboard">
-              <div className="flex items-center h-10 min-w-[100px]">
+              <div className="flex items-center h-15 min-w-[100px]">
                 <Image
                   src="/images/logo.jpeg"
                   alt="Site Logo"
@@ -229,32 +183,6 @@ export const Navbar = () => {
               </div>
             </NextLink>
           </NavbarBrand>
-
-          {menuItems.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <NavbarItem
-                key={index}
-                className="relative group"
-                onMouseEnter={() => setHoveredMenu(item.label)}
-                onMouseLeave={() => setHoveredMenu(null)}
-              >
-                <NextLink
-                  href={item.href}
-                  className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition-colors py-2"
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
-                  {item.child && item.child.length > 0 && (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </NextLink>
-                {item.child &&
-                  item.child.length > 0 &&
-                  hoveredMenu === item.label && <>{renderSubMenu(item.child)}</>}
-              </NavbarItem>
-            );
-          })}
         </NavbarContent>
 
         <NavbarContent justify="end">
@@ -289,6 +217,10 @@ export const Navbar = () => {
         </NavbarContent>
       </HeroUINavbar>
 
+      {/* Menu Navbar */}
+      <MenuNavbar />
+
+      {/* Logout Modal */}
       <Modal
         isOpen={showLogoutModal}
         onClose={handleCancelLogout}
@@ -300,26 +232,142 @@ export const Navbar = () => {
           </ModalHeader>
           <ModalBody>
             <p>
-              Are you sure you want to logout? This will clear all your session data and you will need to login again.
+              Are you sure you want to logout? This will clear all your session
+              data and you will need to login again.
             </p>
           </ModalBody>
           <ModalFooter>
-            <Button
-              color="default"
-              variant="light"
-              onPress={handleCancelLogout}
-            >
+            <Button color="default" variant="light" onPress={handleCancelLogout}>
               Cancel
             </Button>
-            <Button
-              color="danger"
-              onPress={handleConfirmLogout}
-            >
+            <Button color="danger" onPress={handleConfirmLogout}>
               Logout
             </Button>
           </ModalFooter>
         </ModalContent>
       </Modal>
     </>
+  );
+};
+
+// Separate Menu Navbar Component
+const MenuNavbar = () => {
+  const pathname = usePathname();
+  const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [hoveredSubMenu, setHoveredSubMenu] = useState<string | null>(null);
+
+  const isMenuActive = (item: any) => {
+    if (pathname === item.href) return true;
+    if (item.child && item.child.length > 0) {
+      return item.child.some((child: any) => {
+        if (pathname === child.href) return true;
+        if (child.child && child.child.length > 0) {
+          return child.child.some((subChild: any) => pathname === subChild.href);
+        }
+        return false;
+      });
+    }
+    return false;
+  };
+
+  const isSubmenuActive = (item: any): boolean => {
+    if (pathname === item.href) return true;
+    if (item.child && item.child.length > 0) {
+      return item.child.some((child: any) => isSubmenuActive(child));
+    }
+    return false;
+  };
+
+  const renderSubMenu = (items: any, level = 1) => {
+    return (
+      <div
+        className={`absolute ${
+          level === 1 ? "top-full left-0" : "left-full top-0"
+        } mt-0 bg-white shadow-lg rounded-md min-w-[200px] py-2 z-50`}
+      >
+        {items.map((item: any, index: number) => {
+          const isActive = isSubmenuActive(item);
+          return (
+            <div
+              key={index}
+              className="relative"
+              onMouseEnter={() => setHoveredSubMenu(`${level}-${index}`)}
+              onMouseLeave={() => setHoveredSubMenu(null)}
+            >
+              {item.href ? (
+                <NextLink
+                  href={item.href}
+                  className={`block px-4 py-2 hover:bg-gray-100 text-sm transition-colors ${
+                    isActive
+                      ? "text-blue-600 font-semibold bg-blue-50"
+                      : "text-gray-700 hover:text-blue-600"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span>{item.label}</span>
+                    {item.child && item.child.length > 0 && (
+                      <ChevronDown className="w-4 h-4 -rotate-90" />
+                    )}
+                  </div>
+                </NextLink>
+              ) : (
+                <div className={`block px-4 py-2 hover:bg-gray-100 text-sm cursor-pointer ${
+                  isActive ? "text-blue-600 font-semibold bg-blue-50" : "text-gray-700"
+                }`}>
+                  <div className="flex items-center justify-between">
+                    <span>{item.label}</span>
+                    {item.child && item.child.length > 0 && (
+                      <ChevronDown className="w-4 h-4 -rotate-90" />
+                    )}
+                  </div>
+                </div>
+              )}
+              {item.child &&
+                item.child.length > 0 &&
+                hoveredSubMenu === `${level}-${index}` && (
+                  <>{renderSubMenu(item.child, level + 1)}</>
+                )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  return (
+    <HeroUINavbar maxWidth="full" className="shadow-sm bg-white h-12">
+      <NavbarContent className="gap-8 h-full" justify="start">
+        {menuItems.map((item, index) => {
+          const Icon = item.icon;
+          const isActive = isMenuActive(item);
+          return (
+            <NavbarItem
+              key={index}
+              className="relative group"
+              onMouseEnter={() => setHoveredMenu(item.label)}
+              onMouseLeave={() => setHoveredMenu(null)}
+            >
+              <NextLink
+                href={item.href}
+                className={`flex items-center gap-2 transition-colors py-1 ${
+                  isActive
+                    ? "text-blue-600 font-semibold border-b-2 border-blue-600"
+                    : "text-gray-700 hover:text-blue-600"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-sm font-medium">{item.label}</span>
+                {item.child && item.child.length > 0 && (
+                  <ChevronDown className="w-4 h-4" />
+                )}
+              </NextLink>
+              {item.child &&
+                item.child.length > 0 &&
+                hoveredMenu === item.label && <>{renderSubMenu(item.child)}</>}
+            </NavbarItem>
+          );
+        })}
+      </NavbarContent>
+    </HeroUINavbar>
   );
 };

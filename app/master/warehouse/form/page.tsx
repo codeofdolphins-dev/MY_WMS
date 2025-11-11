@@ -4,9 +4,10 @@ import { useState, useEffect, useRef } from "react";
 import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { Switch } from "@heroui/switch";
+import { Select, SelectItem } from "@heroui/select";
 import { apiPost, apiPut, apiGet } from '@/lib/api';
 import { toast } from "@/utils/toast";
-import { Upload, X, Image as ImageIcon } from "lucide-react";
+import { Upload, X, Image as ImageIcon, MapPin } from "lucide-react";
 import Province from "@/components/province";
 import District from "@/components/district";
 import { 
@@ -16,6 +17,17 @@ import {
     WarehouseFormErrors 
 } from './interfaces';
 import { validateWarehouseForm, validateFile } from './validator';
+
+interface Category {
+    id: number;
+    name: string;
+    description: string;
+    parent_id: number | null;
+    status: boolean;
+    createdAt: string;
+    updatedAt: string;
+    subcategories: Category[];
+}
 
 export default function WarehouseForm({ mode = "add", initialData = null, onSuccess, onCancel }: WarehouseFormProps) {
     const [formData, setFormData] = useState<WarehouseFormData>({
@@ -36,6 +48,9 @@ export default function WarehouseForm({ mode = "add", initialData = null, onSucc
         isActive: true,
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isDetectingLocation, setIsDetectingLocation] = useState(false);
+    const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+    const [categories, setCategories] = useState<Category[]>([]);
     const [errors, setErrors] = useState<WarehouseFormErrors>({});
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -65,6 +80,46 @@ export default function WarehouseForm({ mode = "add", initialData = null, onSucc
             }
         }
     }, [mode, initialData]);
+
+    // Fetch categories on component mount
+    useEffect(() => {
+        fetchCategories();
+    }, []);
+
+    const fetchCategories = async () => {
+        setIsLoadingCategories(true);
+        try {
+            const response = await apiGet('/category/all-list');
+            if (response.success) {
+                // Access categories from response.data.rows
+                setCategories(response.data?.rows || []);
+            } else {
+                toast.error("Failed to load categories");
+                setCategories([]);
+            }
+        } catch (error: any) {
+            console.error('Error fetching categories:', error);
+            toast.error("Failed to load categories");
+            setCategories([]);
+        } finally {
+            setIsLoadingCategories(false);
+        }
+    };
+
+    // Helper function to flatten categories including subcategories
+    const flattenCategories = (cats: Category[]): Category[] => {
+        let flattened: Category[] = [];
+        cats.forEach(category => {
+            flattened.push(category);
+            if (category.subcategories && category.subcategories.length > 0) {
+                flattened = flattened.concat(flattenCategories(category.subcategories));
+            }
+        });
+        return flattened;
+    };
+
+    // Get all categories including subcategories
+    const allCategories = flattenCategories(categories);
 
     const validateForm = (): boolean => {
         const newErrors = validateWarehouseForm(formData, mode);
@@ -176,6 +231,59 @@ export default function WarehouseForm({ mode = "add", initialData = null, onSucc
 
     const handleBrowseClick = () => {
         fileInputRef.current?.click();
+    };
+
+    const detectLocation = () => {
+        if (!navigator.geolocation) {
+            toast.error("Geolocation is not supported by this browser.");
+            return;
+        }
+
+        setIsDetectingLocation(true);
+        
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                handleInputChange("lat", latitude.toString());
+                handleInputChange("long", longitude.toString());
+                setIsDetectingLocation(false);
+                toast.success("Location detected successfully!");
+            },
+            (error) => {
+                setIsDetectingLocation(false);
+                let errorMessage = "Failed to detect location.";
+                
+                switch (error.code) {
+                    case error.PERMISSION_DENIED:
+                        errorMessage = "Location access denied. Please allow location access and try again.";
+                        break;
+                    case error.POSITION_UNAVAILABLE:
+                        errorMessage = "Location information unavailable.";
+                        break;
+                    case error.TIMEOUT:
+                        errorMessage = "Location request timed out.";
+                        break;
+                    default:
+                        errorMessage = "An unknown error occurred while detecting location.";
+                        break;
+                }
+                
+                toast.error(errorMessage);
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 60000
+            }
+        );
+    };
+
+    // Helper function to get category display name with indentation for subcategories
+    const getCategoryDisplayName = (category: Category): string => {
+        if (category.parent_id) {
+            return `  └─ ${category.name}`; // Indentation for subcategories
+        }
+        return category.name;
     };
 
     return (
@@ -364,60 +472,97 @@ export default function WarehouseForm({ mode = "add", initialData = null, onSucc
             </div>
 
             {/* Latitude and Longitude */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <Input
-                        label="Latitude"
-                        placeholder="Enter latitude"
-                        value={formData.lat}
-                        onChange={(e) => handleInputChange("lat", e.target.value)}
-                        isRequired
-                        variant="bordered"
-                        type="text"
-                        isInvalid={!!errors.lat}
-                        errorMessage={errors.lat}
-                        classNames={{
-                            input: "bg-white",
-                            inputWrapper: "bg-white border-gray-300",
-                        }}
-                    />
+            <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <label className="block text-sm font-medium text-gray-700">
+                        Location Coordinates
+                    </label>
+                    <Button
+                        type="button"
+                        color="secondary"
+                        variant="flat"
+                        size="sm"
+                        onPress={detectLocation}
+                        isLoading={isDetectingLocation}
+                        startContent={!isDetectingLocation && <MapPin size={16} />}
+                        className="bg-blue-100 text-blue-700 hover:bg-blue-200"
+                    >
+                        {isDetectingLocation ? "Detecting..." : "Detect Location"}
+                    </Button>
                 </div>
-                <div>
-                    <Input
-                        label="Longitude"
-                        placeholder="Enter longitude"
-                        value={formData.long}
-                        onChange={(e) => handleInputChange("long", e.target.value)}
-                        isRequired
-                        variant="bordered"
-                        type="text"
-                        isInvalid={!!errors.long}
-                        errorMessage={errors.long}
-                        classNames={{
-                            input: "bg-white",
-                            inputWrapper: "bg-white border-gray-300",
-                        }}
-                    />
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <Input
+                            label="Latitude"
+                            placeholder="Enter latitude"
+                            value={formData.lat}
+                            onChange={(e) => handleInputChange("lat", e.target.value)}
+                            isRequired
+                            variant="bordered"
+                            type="text"
+                            isInvalid={!!errors.lat}
+                            errorMessage={errors.lat}
+                            classNames={{
+                                input: "bg-white",
+                                inputWrapper: "bg-white border-gray-300",
+                            }}
+                        />
+                    </div>
+                    <div>
+                        <Input
+                            label="Longitude"
+                            placeholder="Enter longitude"
+                            value={formData.long}
+                            onChange={(e) => handleInputChange("long", e.target.value)}
+                            isRequired
+                            variant="bordered"
+                            type="text"
+                            isInvalid={!!errors.long}
+                            errorMessage={errors.long}
+                            classNames={{
+                                input: "bg-white",
+                                inputWrapper: "bg-white border-gray-300",
+                            }}
+                        />
+                    </div>
                 </div>
+                
+                <p className="text-xs text-gray-500">
+                    Click "Detect Location" to automatically get your current coordinates using GPS
+                </p>
             </div>
 
-            {/* Category ID Input */}
+            {/* Category Selection */}
             <div>
-                <Input
-                    label="Category ID"
-                    placeholder="Enter category ID"
-                    value={formData.cat_id}
-                    onChange={(e) => handleInputChange("cat_id", e.target.value)}
+                <Select
+                    label="Category"
+                    placeholder="Select a category"
+                    selectedKeys={formData.cat_id ? [formData.cat_id] : []}
+                    onSelectionChange={(keys) => {
+                        const selectedKey = Array.from(keys)[0] as string;
+                        handleInputChange("cat_id", selectedKey || "");
+                    }}
                     isRequired
                     variant="bordered"
-                    type="number"
+                    isLoading={isLoadingCategories}
                     isInvalid={!!errors.cat_id}
                     errorMessage={errors.cat_id}
                     classNames={{
-                        input: "bg-white",
-                        inputWrapper: "bg-white border-gray-300",
+                        trigger: "bg-white border-gray-300",
+                        value: "bg-white",
+                        listbox: "bg-white",
                     }}
-                />
+                >
+                    {allCategories.map((category) => (
+                        <SelectItem 
+                            key={category.id.toString()} 
+                            textValue={category.name}
+                        >
+                            {getCategoryDisplayName(category)}
+                        </SelectItem>
+                    ))}
+                </Select>
             </div>
 
             {/* Profile Image Upload */}

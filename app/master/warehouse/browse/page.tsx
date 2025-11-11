@@ -41,10 +41,10 @@ interface WarehouseData {
     long: string;
     createdAt: string;
     updatedAt: string;
-    state: {
+    state?: {
         name: string;
     };
-    district: {
+    district?: {
         name: string;
     };
 }
@@ -81,7 +81,7 @@ export default function WarehouseBrowse() {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [selectedWarehouse, setSelectedWarehouse] = useState<Warehouse | null>(null);
+    const [selectedWarehouse, setSelectedWarehouse] = useState<any | null>(null);
 
     useEffect(() => {
         fetchWarehouseList();
@@ -96,8 +96,8 @@ export default function WarehouseBrowse() {
             const filtered = warehouseList.filter((warehouse) =>
                 warehouse.warehouse.full_name.toLowerCase().includes(query) ||
                 warehouse.warehouse.address.toLowerCase().includes(query) ||
-                warehouse.warehouse.state.name.toLowerCase().includes(query) ||
-                warehouse.warehouse.district.name.toLowerCase().includes(query) ||
+                warehouse.warehouse.state?.name?.toLowerCase().includes(query) ||
+                warehouse.warehouse.district?.name?.toLowerCase().includes(query) ||
                 warehouse.email.toLowerCase().includes(query) ||
                 warehouse.warehouse.ph_number.includes(query)
             );
@@ -113,8 +113,18 @@ export default function WarehouseBrowse() {
             );
 
             if (res.success) {
-                setWarehouseList(res.data.rows);
-                setFilteredWarehouseList(res.data.rows);
+                // Normalize data to ensure consistent structure
+                const normalizedData = res.data.rows.map(warehouse => ({
+                    ...warehouse,
+                    warehouse: {
+                        ...warehouse.warehouse,
+                        state: warehouse.warehouse.state || { name: 'N/A' },
+                        district: warehouse.warehouse.district || { name: 'N/A' }
+                    }
+                }));
+                
+                setWarehouseList(normalizedData);
+                setFilteredWarehouseList(normalizedData);
             }
         } catch (error: any) {
             console.error(error);
@@ -266,7 +276,7 @@ export default function WarehouseBrowse() {
                                             <div>
                                                 <div>{warehouse.warehouse.address}</div>
                                                 <div className="text-xs text-gray-500">
-                                                    {warehouse.warehouse.district.name}, {warehouse.warehouse.state.name} - {warehouse.warehouse.pincode}
+                                                    {warehouse.warehouse.district?.name || 'N/A'}, {warehouse.warehouse.state?.name || 'N/A'} - {warehouse.warehouse.pincode}
                                                 </div>
                                             </div>
                                         </div>
@@ -362,12 +372,12 @@ export default function WarehouseBrowse() {
                                 Edit Warehouse
                             </ModalHeader>
                             <ModalBody className="p-6">
-                                {/* <WarehouseForm
+                                <WarehouseForm
                                     mode="edit"
                                     initialData={selectedWarehouse}
                                     onSuccess={handleEditSuccess}
                                     onCancel={handleEditCancel}
-                                /> */}
+                                />
                             </ModalBody>
                         </>
                     )}

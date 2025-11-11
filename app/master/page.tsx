@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Card, CardBody } from "@heroui/card";
-import { FolderTree, Package, FileText, Tag, Warehouse } from "lucide-react";
+import { FolderTree, Package, FileText, Tag, Warehouse, Users } from "lucide-react";
 
 export default function MasterPage() {
     const router = useRouter();
@@ -48,6 +48,14 @@ export default function MasterPage() {
             color: "bg-teal-500",
             hoverColor: "hover:bg-teal-600",
         },
+        {
+            title: "Vendor",
+            description: "Manage product vendors and suppliers",
+            icon: Users,
+            path: "/master/vendor/browse",
+            color: "bg-pink-500",
+            hoverColor: "hover:bg-pink-600",
+        },
     ];
 
     const handleCardClick = (path: string) => {
@@ -55,11 +63,10 @@ export default function MasterPage() {
     };
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto px-4 py-8 w-full">
             {/* Header Section */}
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-gray-800 mb-2">Master Data</h1>
-                <p className="text-gray-600">Manage categories, products, HSN codes, brands, and warehouses</p>
             </div>
 
             {/* Cards Grid */}

@@ -74,8 +74,13 @@ export default function BrandForm({ mode = "add", initialData = null, onSuccess,
     const [errors, setErrors] = useState<FormErrors>({});
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [vendors, setVendors] = useState<Vendor[]>([]);
-    const [isLoadingVendors, setIsLoadingVendors] = useState(false);
+    const [loading, setLoading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Fetch vendors on component mount
+    useEffect(() => {
+        fetchVendors();
+    }, []);
 
     useEffect(() => {
         if (mode === "edit" && initialData) {
@@ -95,6 +100,21 @@ export default function BrandForm({ mode = "add", initialData = null, onSuccess,
             }
         }
     }, [mode, initialData]);
+
+    const fetchVendors = async () => {
+        setLoading(true);
+        try {
+            const response: VendorResponse = await apiGet('/vendor/list');
+            if (response.success && response.data?.rows) {
+                setVendors(response.data.rows);
+            }
+        } catch (error) {
+            console.error('Failed to fetch vendors:', error);
+            toast.error('Failed to load vendors');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const validateForm = (): boolean => {
         const newErrors: FormErrors = {};
@@ -179,8 +199,7 @@ export default function BrandForm({ mode = "add", initialData = null, onSuccess,
                     'Content-Type': 'multipart/form-data',
                 },
             });
-
-            if (response.success) {
+            if (response.succes) {
                 toast.success(response.message || `Brand ${mode === "add" ? "created" : "updated"} successfully`);
                 onSuccess();
             }
@@ -322,6 +341,31 @@ export default function BrandForm({ mode = "add", initialData = null, onSuccess,
                         inputWrapper: "bg-white border-gray-300",
                     }}
                 />
+            </div>
+
+            {/* Vendor Select */}
+            <div>
+                <Select
+                    label="Vendor"
+                    placeholder="Select a vendor"
+                    selectedKeys={formData.vendor_id ? [formData.vendor_id] : []}
+                    onChange={(e) => handleInputChange("vendor_id", e.target.value)}
+                    isRequired
+                    variant="bordered"
+                    isInvalid={!!errors.vendor_id}
+                    errorMessage={errors.vendor_id}
+                    isLoading={loading}
+                    classNames={{
+                        trigger: "bg-white border-gray-300",
+                        value: "text-gray-700",
+                    }}
+                >
+                    {vendors.map((vendor) => (
+                        <SelectItem key={vendor.id.toString()}>
+                            {vendor.name}
+                        </SelectItem>
+                    ))}
+                </Select>
             </div>
 
             {/* Logo Upload */}
